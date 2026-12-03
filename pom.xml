@@ -12,6 +12,7 @@
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
     <!-- Versiones de dependencias -->
     <lombok.version>1.18.36</lombok.version>
     <mysql.connector.version>9.3.0</mysql.connector.version>
@@ -21,11 +22,37 @@
     <junit.version>5.11.4</junit.version>
     <mockito.version>5.15.2</mockito.version>
     <jacoco.version>0.8.11</jacoco.version>
+
+    <!-- Exportacion de informes -->
+    <jackson.version>2.18.3</jackson.version>
+    <poi.version>5.4.1</poi.version>
+    <pdfbox.version>2.0.32</pdfbox.version>
   </properties>
 
   <dependencies>
 
-    <!-- Lombok: reduce boilerplate -->
+    <!-- Jackson: exportacion JSON -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+
+    <!-- Apache POI: exportacion Excel -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+
+    <!-- Apache PDFBox: exportacion PDF -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>${pdfbox.version}</version>
+    </dependency>
+
+    <!-- Lombok -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
@@ -47,7 +74,7 @@
       <version>${javamail.version}</version>
     </dependency>
 
-    <!-- BCrypt para hashing de contraseñas -->
+    <!-- BCrypt -->
     <dependency>
       <groupId>at.favre.lib</groupId>
       <artifactId>bcrypt</artifactId>
@@ -61,21 +88,21 @@
       <version>3.0.2</version>
     </dependency>
 
-    <!-- Hibernate Validator (implementation) -->
+    <!-- Hibernate Validator -->
     <dependency>
       <groupId>org.hibernate.validator</groupId>
       <artifactId>hibernate-validator</artifactId>
       <version>8.0.0.Final</version>
     </dependency>
 
-    <!-- Jakarta EL: requerido por Hibernate Validator en entorno standalone -->
+    <!-- Jakarta EL -->
     <dependency>
       <groupId>org.glassfish.expressly</groupId>
       <artifactId>expressly</artifactId>
       <version>5.0.0</version>
     </dependency>
 
-    <!-- JUnit 5 para pruebas -->
+    <!-- JUnit 5 -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -83,7 +110,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- Mockito para mocks en pruebas -->
+    <!-- Mockito -->
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
@@ -91,7 +118,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- Mockito integración con JUnit 5 (@ExtendWith + @Mock) -->
+    <!-- Mockito con JUnit 5 -->
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-junit-jupiter</artifactId>
@@ -99,16 +126,18 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- SLF4J Simple para logging -->
+    <!-- SLF4J Simple -->
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-simple</artifactId>
-      <version>2.0.16</version>
+      <version>${slf4j.version}</version>
     </dependency>
+
   </dependencies>
 
   <build>
     <plugins>
+
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -125,11 +154,13 @@
           </annotationProcessorPaths>
         </configuration>
       </plugin>
+
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.2</version>
       </plugin>
+
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
@@ -141,6 +172,7 @@
               <goal>prepare-agent</goal>
             </goals>
           </execution>
+
           <execution>
             <id>report</id>
             <phase>verify</phase>
@@ -155,6 +187,7 @@
           </execution>
         </executions>
       </plugin>
+
     </plugins>
   </build>
 

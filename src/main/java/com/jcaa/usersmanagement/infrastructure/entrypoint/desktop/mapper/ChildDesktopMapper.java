@@ -4,6 +4,7 @@ import com.jcaa.usersmanagement.application.service.dto.command.CreateChildComma
 import com.jcaa.usersmanagement.application.service.dto.command.DeleteChildCommand;
 import com.jcaa.usersmanagement.application.service.dto.command.UpdateChildCommand;
 import com.jcaa.usersmanagement.application.service.dto.query.GetChildByIdQuery;
+import com.jcaa.usersmanagement.application.service.dto.query.GetChildByIdQuery;
 import com.jcaa.usersmanagement.domain.model.ChildModel;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.ChildResponse;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.dto.CreateChildRequest;

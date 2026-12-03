@@ -1,0 +1,24 @@
+﻿# =============================================
+# Configuracion de Base de Datos MySQL
+# =============================================
+db.host=TU_HOST
+db.port=3306
+db.name=guarderia
+db.username=TU_USUARIO
+db.password=TU_PASSWORD
+
+# =============================================
+# Configuracion SMTP (JavaMail)
+# =============================================
+smtp.host=smtp.tu-proveedor.com
+smtp.port=587
+smtp.username=TU_CORREO
+smtp.password=TU_PASSWORD_SMTP
+smtp.from.address=TU_CORREO
+smtp.from.name=Guarderia Infantil
+
+# =============================================
+# Notificaciones de reportes
+# =============================================
+report.email.recipient=DESTINATARIO_CORREO
+report.email.name=Nombre del destinatario
