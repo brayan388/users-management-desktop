@@ -16,12 +16,18 @@ public final class PersistenceException extends RuntimeException {
   private static final String MESSAGE_FIND_CHILD = "Failed to find child with ID: '%s'.";
   private static final String MESSAGE_ALL_CHILDREN = "Failed to retrieve all children.";
   private static final String MESSAGE_DELETE_CHILD = "Failed to delete child with ID: '%s'.";
+  private static final String MESSAGE_INVALID_CHILD_ID =
+      "Child ID '%s' is not a valid numeric enrollment number.";
+
+  private static final String MESSAGE_GUARDERIA_QUERY =
+      "Failed to execute daycare query: '%s'.";
 
   private PersistenceException(final String message, final Throwable cause) {
     super(message, cause);
   }
 
-  public static PersistenceException becauseSaveFailed(final String userId, final Throwable cause) {
+  public static PersistenceException becauseSaveFailed(
+      final String userId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_SAVE, userId), cause);
   }
 
@@ -75,5 +81,16 @@ public final class PersistenceException extends RuntimeException {
   public static PersistenceException becauseDeleteChildFailed(
       final String childId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_DELETE_CHILD, childId), cause);
+  }
+
+  public static PersistenceException becauseChildIdIsNotNumeric(
+      final String childId, final Throwable cause) {
+    return new PersistenceException(
+        String.format(MESSAGE_INVALID_CHILD_ID, childId), cause);
+  }
+
+  public static PersistenceException becauseGuarderiaQueryFailed(
+      final String queryId, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_GUARDERIA_QUERY, queryId), cause);
   }
 }

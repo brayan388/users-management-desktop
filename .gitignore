@@ -40,3 +40,17 @@ build/
 .idea/
 *.log
 
+# Configuracion local y credenciales
+.env
+.env.*
+!.env.example
+
+# Configuracion local de la aplicacion
+application-local.properties
+src/main/resources/application.properties
+# Reportes generados localmente
+reportes/
+database/guarderia/tablas.sql
+
+database/guarderia/Untitled.sql
+database/guarderia/Untitled-4.sql
