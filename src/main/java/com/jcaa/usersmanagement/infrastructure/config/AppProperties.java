@@ -2,6 +2,7 @@
 package com.jcaa.usersmanagement.infrastructure.config;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -18,12 +19,22 @@ public final class AppProperties {
   private final Properties properties;
 
   public AppProperties() {
-    this(AppProperties.class.getClassLoader()
-        .getResourceAsStream(PROPERTIES_FILE));
+    this(loadClasspathProperties());
+  }
+
+  private static InputStream loadClasspathProperties() {
+    final InputStream stream =
+        AppProperties.class.getClassLoader()
+            .getResourceAsStream(PROPERTIES_FILE);
+
+    return stream != null
+        ? stream
+        : new ByteArrayInputStream(new byte[0]);
   }
 
   public AppProperties(final boolean loadEnvironmentFile) {
     this();
+
     if (loadEnvironmentFile) {
       loadEnvFile();
     }
