@@ -4,10 +4,12 @@ package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 import com.jcaa.usersmanagement.application.port.out.GuarderiaQueryPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,15 +25,54 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
 
   @Override
   public List<Map<String, Object>> executeQuery(final String queryId) {
+    return executeQuery(queryId, null, null);
+  }
+
+  @Override
+  public List<Map<String, Object>> executeQuery(
+      final String queryId,
+      final Integer numeroMatricula,
+      final LocalDate fechaMenu) {
+
     final String sql = getSql(queryId);
 
-    try (Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery(sql)) {
+    try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
-      return mapResults(resultSet);
+      bindFilters(statement, queryId, numeroMatricula, fechaMenu);
+
+      try (ResultSet resultSet = statement.executeQuery()) {
+        return mapResults(resultSet);
+      }
 
     } catch (final SQLException exception) {
       throw PersistenceException.becauseGuarderiaQueryFailed(queryId, exception);
+    }
+  }
+
+  private void bindFilters(
+      final PreparedStatement statement,
+      final String queryId,
+      final Integer numeroMatricula,
+      final LocalDate fechaMenu) throws SQLException {
+
+    if ("MENUS".equals(queryId)) {
+      if (fechaMenu == null) {
+        statement.setNull(1, Types.DATE);
+        statement.setNull(2, Types.DATE);
+      } else {
+        final java.sql.Date fecha = java.sql.Date.valueOf(fechaMenu);
+        statement.setDate(1, fecha);
+        statement.setDate(2, fecha);
+      }
+      return;
+    }
+
+    if (numeroMatricula == null) {
+      statement.setNull(1, Types.INTEGER);
+      statement.setNull(2, Types.INTEGER);
+    } else {
+      statement.setInt(1, numeroMatricula);
+      statement.setInt(2, numeroMatricula);
     }
   }
 
@@ -48,7 +89,8 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
           FROM nino n
           LEFT JOIN nino_responsable nr ON n.id_nino = nr.id_nino
           LEFT JOIN responsable_pago r ON nr.id_responsable = r.id_responsable
-          WHERE nr.responsable_pago = TRUE OR nr.responsable_pago IS NULL
+          WHERE (nr.responsable_pago = TRUE OR nr.responsable_pago IS NULL)
+            AND (? IS NULL OR n.numero_matricula = ?)
           ORDER BY n.numero_matricula
           """;
 
@@ -61,6 +103,7 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
           FROM nino n
           INNER JOIN nino_alergia na ON n.id_nino = na.id_nino
           INNER JOIN alergia a ON na.id_alergia = a.id_alergia
+          WHERE (? IS NULL OR n.numero_matricula = ?)
           ORDER BY n.numero_matricula
           """;
 
@@ -77,6 +120,7 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
           INNER JOIN plato p ON mp.id_plato = p.id_plato
           LEFT JOIN plato_ingrediente pi ON p.id_plato = pi.id_plato
           LEFT JOIN ingrediente i ON pi.id_ingrediente = i.id_ingrediente
+          WHERE (? IS NULL OR m.fecha = ?)
           GROUP BY m.id_menu, m.fecha, m.descripcion, p.id_plato, p.nombre, p.precio
           ORDER BY m.fecha, p.nombre
           """;
@@ -97,6 +141,7 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
           INNER JOIN menu m ON c.id_menu = m.id_menu
           INNER JOIN consumo_plato cp ON c.id_consumo = cp.id_consumo
           INNER JOIN plato p ON cp.id_plato = p.id_plato
+          WHERE (? IS NULL OR n.numero_matricula = ?)
           GROUP BY c.id_consumo, n.numero_matricula, n.nombre, n.apellido,
                    c.fecha, m.descripcion
           ORDER BY c.fecha, n.numero_matricula
@@ -112,6 +157,7 @@ public final class GuarderiaQueryRepositoryMySQL implements GuarderiaQueryPort {
           FROM nino n
           LEFT JOIN consumo c ON n.id_nino = c.id_nino
           LEFT JOIN consumo_plato cp ON c.id_consumo = cp.id_consumo
+          WHERE (? IS NULL OR n.numero_matricula = ?)
           GROUP BY n.id_nino, n.numero_matricula, n.nombre, n.apellido
           ORDER BY gasto_total DESC, n.numero_matricula
           """;
